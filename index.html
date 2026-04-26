@@ -3,164 +3,147 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>數位特工：資安防禦等級判定</title>
+    <title>數位特工：資安防禦實境戰情室 (GAS 版)</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap');
-        
-        body {
-            font-family: 'Noto Sans TC', sans-serif;
-            background-color: #0f172a;
-            color: #e2e8f0;
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        .neon-border {
-            border: 2px solid #3b82f6;
-            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
-        }
-
-        .neon-text {
-            text-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
-        }
-
-        .gradient-bg {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-        }
-
-        .option-btn {
-            transition: all 0.3s ease;
-            border: 1px solid #334155;
-        }
-
-        .option-btn:hover {
-            background-color: #3b82f6;
-            border-color: #60a5fa;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
-        }
-
-        .progress-bar {
-            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .fade-in {
-            animation: fadeIn 0.5s ease-out forwards;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* 隱藏區塊 */
-        .hidden-section {
-            display: none;
-        }
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #0f172a; color: #e2e8f0; margin: 0; min-height: 100vh; }
+        .neon-border { border: 2px solid #3b82f6; box-shadow: 0 0 15px rgba(59, 130, 246, 0.5); }
+        .neon-text { text-shadow: 0 0 10px rgba(59, 130, 246, 0.8); }
+        .gradient-bg { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); }
+        .option-btn { transition: all 0.2s ease; border: 1px solid #334155; }
+        .hidden-section { display: none; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .rank-card { background: rgba(30, 41, 59, 0.7); border-left: 4px solid #3b82f6; }
     </style>
 </head>
-<body>
+<body class="flex flex-col items-center justify-center p-4">
 
-    <div class="max-w-md w-full mx-4 p-8 rounded-2xl gradient-bg neon-border relative overflow-hidden">
-        <!-- 裝飾用背景元素 -->
-        <div class="absolute top-0 right-0 -mt-8 -mr-8 w-32 h-32 bg-blue-600 rounded-full blur-3xl opacity-20"></div>
-        <div class="absolute bottom-0 left-0 -mb-8 -ml-8 w-32 h-32 bg-purple-600 rounded-full blur-3xl opacity-20"></div>
-
-        <!-- 1. 開始畫面 -->
-        <div id="start-screen" class="text-center fade-in">
+    <div id="main-container" class="max-w-xl w-full p-8 rounded-2xl gradient-bg neon-border relative overflow-hidden">
+        
+        <!-- 1. 登錄畫面 -->
+        <div id="login-screen" class="text-center fade-in">
             <div class="mb-6 flex justify-center">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
+                <div class="p-4 bg-blue-600/20 rounded-full">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
             </div>
-            <h1 class="text-3xl font-bold mb-4 neon-text">數位特工<br>資安防禦等級判定</h1>
-            <p class="text-slate-400 mb-8 leading-relaxed">
-                等一下的任務即將開始。<br>在行動前，讓我們先檢測您的「基礎防禦力」。
-            </p>
-            <button onclick="startQuiz()" class="w-full py-4 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl transition-all shadow-lg">
-                開始初始化檢測
-            </button>
+            <h1 class="text-3xl font-bold mb-2 neon-text">特工身份登錄</h1>
+            <p class="text-slate-400 mb-8">請輸入您的行動代號以啟動防禦檢測</p>
+            
+            <div class="space-y-4 mb-8 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-blue-400 mb-2 uppercase">特工代號 (姓名/暱稱)</label>
+                    <input type="text" id="nickname" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-blue-500" placeholder="例如：資安小尖兵">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-blue-400 mb-2 uppercase">所屬單位/職務</label>
+                    <select id="identity" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-white focus:outline-none focus:border-blue-500">
+                        <option value="教學教師">教學教師</option>
+                        <option value="行政人員">行政人員</option>
+                        <option value="職員/助理">職員/助理</option>
+                        <option value="資訊人員">資訊人員</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+            </div>
+
+            <button onclick="startQuiz()" class="w-full py-4 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl transition-all shadow-lg">進入檢測系統</button>
+            <button onclick="showStats()" class="w-full mt-4 py-2 text-slate-400 hover:text-white text-sm">查看全體戰情室數據</button>
         </div>
 
         <!-- 2. 測驗畫面 -->
         <div id="quiz-screen" class="hidden-section">
             <div class="flex justify-between items-center mb-6">
-                <span class="text-xs font-bold text-blue-400 tracking-widest uppercase">系統檢測中...</span>
+                <span id="category-tag" class="text-xs font-bold text-blue-400 tracking-widest uppercase">載入中...</span>
                 <span id="progress-text" class="text-xs text-slate-500">1 / 6</span>
             </div>
             <div class="w-full bg-slate-800 h-1.5 rounded-full mb-8">
-                <div id="progress-bar" class="progress-bar bg-blue-500 h-1.5 rounded-full" style="width: 16.6%"></div>
+                <div id="progress-bar" class="bg-blue-500 h-1.5 rounded-full transition-all duration-500" style="width: 16.6%"></div>
             </div>
-
-            <div id="question-container" class="fade-in min-h-[120px] mb-10">
-                <h2 id="question-text" class="text-xl font-medium leading-snug">
-                    問題內容加載中...
-                </h2>
+            <div id="question-container" class="fade-in min-h-[140px] mb-10">
+                <h2 id="question-text" class="text-xl font-medium leading-relaxed">問題內容加載中...</h2>
             </div>
-
             <div class="grid grid-cols-2 gap-4">
-                <button onclick="handleAnswer(true)" class="option-btn py-4 rounded-xl bg-slate-800/50 font-bold text-lg">
-                    是
-                </button>
-                <button onclick="handleAnswer(false)" class="option-btn py-4 rounded-xl bg-slate-800/50 font-bold text-lg">
-                    否
-                </button>
+                <button onclick="handleAnswer(true)" class="option-btn py-4 rounded-xl bg-slate-800/20 hover:bg-blue-600 font-bold text-lg">是</button>
+                <button onclick="handleAnswer(false)" class="option-btn py-4 rounded-xl bg-slate-800/20 hover:bg-blue-600 font-bold text-lg">否</button>
             </div>
         </div>
 
-        <!-- 3. 結果畫面 -->
-        <div id="result-screen" class="hidden-section fade-in">
-            <div class="text-center mb-6">
-                <div id="result-icon" class="mb-4 inline-block">
-                    <!-- 圖示會動態插入 -->
+        <!-- 3. 結果與上傳畫面 -->
+        <div id="result-screen" class="hidden-section fade-in text-center">
+            <div id="uploading-indicator">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+                <p>正在同步數據至試算表戰情室...</p>
+            </div>
+            <div id="final-result" class="hidden">
+                <div id="result-icon" class="mb-4 inline-block"></div>
+                <h3 id="result-rank" class="text-3xl font-bold neon-text mb-2">判定中</h3>
+                <div id="score-display" class="text-slate-400 text-sm mb-6">防禦指數：0%</div>
+                <div class="bg-slate-800/50 p-5 rounded-xl mb-6 border border-slate-700 text-left">
+                    <h4 class="text-blue-400 font-bold mb-3 flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        特工行動建議
+                    </h4>
+                    <ul id="advice-list" class="text-sm space-y-2 text-slate-300 list-disc pl-5"></ul>
                 </div>
-                <h3 id="result-rank" class="text-3xl font-bold neon-text mb-2">等級判定中</h3>
-                <div class="text-slate-400 text-sm mb-6">您的資安防禦指數</div>
+                <button onclick="showStats()" class="w-full py-4 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow-lg transition-all">進入全體戰情室</button>
             </div>
+        </div>
 
-            <div class="bg-slate-800/50 p-5 rounded-xl mb-6 border border-slate-700">
-                <h4 class="text-blue-400 font-bold mb-3 flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    特工行動建議
-                </h4>
-                <ul id="advice-list" class="text-sm space-y-2 text-slate-300 list-disc pl-5">
-                    <!-- 建議內容 -->
-                </ul>
+        <!-- 4. 全體戰情室 -->
+        <div id="stats-screen" class="hidden-section fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold neon-text">全體戰情室</h2>
+                <button onclick="location.reload()" class="text-xs text-blue-400 underline hover:text-blue-300">返回</button>
             </div>
-
-            <p class="text-center text-slate-500 text-xs mb-6">
-                等一下我們將針對您的弱點進行專項強化！
-            </p>
-            
-            <button onclick="location.reload()" class="w-full py-3 border border-slate-700 hover:bg-slate-800 text-slate-300 font-medium rounded-lg transition-all">
-                重新檢測
-            </button>
+            <div class="flex border-b border-slate-700 mb-6">
+                <button onclick="toggleStatsTab('leaderboard')" id="tab-btn-leaderboard" class="flex-1 py-2 font-bold text-blue-400 border-b-2 border-blue-400">特工排行榜</button>
+                <button onclick="toggleStatsTab('charts')" id="tab-btn-charts" class="flex-1 py-2 font-bold text-slate-500">數據統計圖</button>
+            </div>
+            <div id="tab-leaderboard" class="space-y-3 max-h-[400px] overflow-y-auto pr-2">
+                <div id="leaderboard-list" class="text-center text-slate-500 py-10">讀取中...</div>
+            </div>
+            <div id="tab-charts" class="hidden">
+                <div class="bg-slate-800/30 p-4 rounded-xl mb-4">
+                    <h4 class="text-xs font-bold text-slate-400 mb-4 uppercase">各題安全達成率 (%)</h4>
+                    <canvas id="questionsChart" height="200"></canvas>
+                </div>
+                <div class="bg-slate-800/30 p-4 rounded-xl">
+                    <h4 class="text-xs font-bold text-slate-400 mb-4 uppercase">各身分參與比例</h4>
+                    <canvas id="identityChart" height="150"></canvas>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
+        // 已更新為您提供的 GAS Web App URL
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbwQGNnXjl5w3w4u70xNGRvYp0ZK1ALQThz2MjPqrD-pMgeScU7x04pGz-N31b24_xdW3A/exec";
+
         const questions = [
-            { id: 1, text: "我很清楚自己常用的通訊帳號，如手機、Apple ID、Google、FB、Line 等。", advice: "建立帳號清單，隨時監測不常用的服務。" },
-            { id: 2, text: "我有開啟兩階段認證 (2FA) 或 Passkey。", advice: "強烈建議等一下跟著課程步驟開啟 2FA，這能阻擋 99% 攻擊。" },
-            { id: 3, text: "我有檢查過自己的 Email 是否外洩（用 Have I Been Pwned）。", advice: "如果外洩過，務必更換該 Email 對應的所有重要服務密碼。" },
-            { id: 4, text: "我會定期檢查我的電腦 OS、Chrome 瀏覽器更新版本狀況。", advice: "保持軟體更新是修補資安漏洞最直接的方法。" },
-            { id: 5, text: "我會針對不同網站設定不同密碼（避免一帳通關）。", advice: "建議學習使用密碼管理員或『密碼短語』記憶法。" },
-            { id: 6, text: "我知道如何在 Google 帳號中檢視曾登入過的機器。", advice: "定期踢掉不屬於您的裝置，確保連線環境乾淨。" }
+            { tag: "清點足跡", text: "我清楚列出並管理自己常用的數位帳號（如手機、apple、google、FB、line等）。", correctIf: true, advice: "【清點足跡】若不清楚帳號分佈，建議建立一份私人的帳號清單，並關閉不常用的服務。" },
+            { tag: "強化防線", text: "我已在主要關鍵帳號（Google, Apple, 銀行）開啟了「兩階段認證 (2FA)」或 Passkey(通行金鑰/密碼金鑰)。", correctIf: true, advice: "【強化防線】2FA 是最重要的防線，等一下課程我們會現場示範如何快速開啟。" },
+            { tag: "情報偵測", text: "我「從未」使用過檢測方法(如：Have I Been Pwned等)，也不清楚我的 Email 是否在公開事件中外洩過。", correctIf: false, advice: "【情報偵測】等一下我們現場檢測，若外洩過請務必立即更換該組密碼。" },
+            { tag: "軍備更新", text: "我有確認我的電腦/手機作業系統 (OS) 以及瀏覽器 (如：Chrome) 已更新至最新版本。", correctIf: true, advice: "【軍備更新】更新就是修補，別讓過時軟體成為您的防禦破口。" },
+            { tag: "城門區隔", text: "為了方便好記，我在不同性質的網站（教學、購物、社群）通常都使用「同一組」密碼。", correctIf: false, advice: "【城門區隔】一組密碼走天下非常危險。建議學習使用密碼管理員或『密碼短語』。" },
+            { tag: "異常追蹤", text: "我知道如何在 Google 帳號設定中查看「曾登入此帳號的裝置」並能識別異常。", correctIf: true, advice: "【異常追蹤】定期檢查登入裝置是好習慣，若發現不明裝置，應立即強制登出。" }
         ];
 
-        let currentStep = 0;
-        let score = 0;
-        let negativeAdvice = [];
+        let userData = { nickname: "", identity: "" };
+        let currentStep = 0, score = 0, negativeAdvice = [], rawAnswers = [];
+        let chartsInitialized = false, qChart, iChart;
 
         function startQuiz() {
-            document.getElementById('start-screen').classList.add('hidden-section');
+            const nick = document.getElementById('nickname').value.trim();
+            if (!nick) return alert("請輸入特工代號以啟動系統！");
+            userData.nickname = nick;
+            userData.identity = document.getElementById('identity').value;
+            document.getElementById('login-screen').classList.add('hidden-section');
             document.getElementById('quiz-screen').classList.remove('hidden-section');
             showQuestion();
         }
@@ -168,75 +151,113 @@
         function showQuestion() {
             if (currentStep < questions.length) {
                 const q = questions[currentStep];
+                document.getElementById('category-tag').innerText = `【${q.tag}】`;
                 document.getElementById('question-text').innerText = q.text;
-                document.getElementById('progress-text').innerText = `${currentStep + 1} / ${questions.length}`;
-                document.getElementById('progress-bar').style.width = `${((currentStep + 1) / questions.length) * 100}%`;
-                
-                // 動畫重啟
-                const qText = document.getElementById('question-text');
-                qText.style.animation = 'none';
-                qText.offsetHeight; /* trigger reflow */
-                qText.style.animation = null;
-            } else {
-                showResult();
-            }
+                document.getElementById('progress-text').innerText = `${currentStep + 1} / 6`;
+                document.getElementById('progress-bar').style.width = `${((currentStep + 1) / 6) * 100}%`;
+            } else { submitData(); }
         }
 
         function handleAnswer(isYes) {
-            if (isYes) {
-                score++;
-            } else {
-                negativeAdvice.push(questions[currentStep].advice);
-            }
+            const q = questions[currentStep];
+            const isCorrect = (isYes === q.correctIf);
+            if (isCorrect) score++; else negativeAdvice.push(q.advice);
+            rawAnswers.push(isCorrect);
             currentStep++;
             showQuestion();
         }
 
-        function showResult() {
+        async function submitData() {
             document.getElementById('quiz-screen').classList.add('hidden-section');
-            const resultScreen = document.getElementById('result-screen');
-            resultScreen.classList.remove('hidden-section');
-
-            let rank = "";
-            let iconColor = "";
-            let iconSvg = "";
-
-            if (score === 6) {
-                rank = "【資安大師】";
-                iconColor = "text-yellow-400";
-                iconSvg = `<svg class="h-16 w-16" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`;
-            } else if (score >= 4) {
-                rank = "【資安尖兵】";
-                iconColor = "text-blue-400";
-                iconSvg = `<svg class="h-16 w-16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.9L10 .3l7.834 4.6a1 1 0 01.5 1.175l-1.735 6.079a1 1 0 01-.433.573l-5.666 3.4a1 1 0 01-1 0l-5.666-3.4a1 1 0 01-.433-.573L1.666 6.075a1 1 0 01.5-1.175zM10 2.1l-6.267 3.68 1.388 4.86L10 13.567l4.879-2.928 1.388-4.859L10 2.1z" clip-rule="evenodd"/></svg>`;
-            } else if (score >= 2) {
-                rank = "【資安新兵】";
-                iconColor = "text-green-400";
-                iconSvg = `<svg class="h-16 w-16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>`;
-            } else {
-                rank = "【資安小白】";
-                iconColor = "text-red-400";
-                iconSvg = `<svg class="h-16 w-16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>`;
-            }
-
-            document.getElementById('result-rank').innerText = rank;
-            document.getElementById('result-icon').innerHTML = iconSvg;
-            document.getElementById('result-icon').className = `mb-4 inline-block ${iconColor}`;
-
-            const adviceList = document.getElementById('advice-list');
-            adviceList.innerHTML = "";
-            
-            if (negativeAdvice.length === 0) {
-                const li = document.createElement('li');
-                li.innerText = "您的基礎防禦已達標！等一下讓我們挑戰更進階的資安自動化與 AI 防禦術。";
-                adviceList.appendChild(li);
-            } else {
-                negativeAdvice.forEach(text => {
-                    const li = document.createElement('li');
-                    li.innerText = text;
-                    adviceList.appendChild(li);
+            document.getElementById('result-screen').classList.remove('hidden-section');
+            try {
+                // 使用 fetch 發送 POST 請求
+                await fetch(GAS_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', 
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...userData, score, rawAnswers })
                 });
+                setTimeout(showPersonalResult, 1000); 
+            } catch (e) { 
+                console.error("提交失敗", e);
+                showPersonalResult(); 
             }
+        }
+
+        function showPersonalResult() {
+            document.getElementById('uploading-indicator').classList.add('hidden');
+            document.getElementById('final-result').classList.remove('hidden');
+            const pct = Math.round((score / 6) * 100);
+            document.getElementById('score-display').innerText = `防禦指數：${pct}%`;
+            document.getElementById('result-rank').innerText = score === 6 ? "【資安大師】" : score >= 4 ? "【資安尖兵】" : "【需強化】";
+            
+            const iconEl = document.getElementById('result-icon');
+            iconEl.innerHTML = `<svg class="h-16 w-16 text-blue-400" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>`;
+            
+            const list = document.getElementById('advice-list');
+            list.innerHTML = negativeAdvice.length ? "" : "<li>您的基礎防護非常完美，等一下課程請協助身邊的夥伴。</li>";
+            negativeAdvice.forEach(a => { const li = document.createElement('li'); li.innerText = a; list.appendChild(li); });
+        }
+
+        async function showStats() {
+            document.getElementById('login-screen').classList.add('hidden-section');
+            document.getElementById('result-screen').classList.add('hidden-section');
+            document.getElementById('stats-screen').classList.remove('hidden-section');
+            
+            try {
+                const res = await fetch(GAS_URL);
+                const data = await res.json();
+                updateStatsUI(data);
+            } catch (e) { 
+                document.getElementById('leaderboard-list').innerText = "戰情室讀取失敗，請確認 GAS 部署是否正確。"; 
+            }
+        }
+
+        function updateStatsUI(data) {
+            const listEl = document.getElementById('leaderboard-list');
+            listEl.innerHTML = data.leaderboard.length ? "" : "尚無數據";
+            data.leaderboard.forEach((entry, i) => {
+                const div = document.createElement('div');
+                div.className = "rank-card p-3 mb-2 rounded flex justify-between items-center fade-in";
+                const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i+1}`;
+                div.innerHTML = `<div><div class="font-bold text-sm">${medal} ${entry.nickname}</div><div class="text-[10px] text-slate-500">${entry.identity}</div></div><div class="text-blue-300 font-bold">${Math.round((entry.score/6)*100)}%</div>`;
+                listEl.appendChild(div);
+            });
+            updateCharts(data);
+        }
+
+        function updateCharts(data) {
+            if (!chartsInitialized) {
+                const ctxQ = document.getElementById('questionsChart').getContext('2d');
+                qChart = new Chart(ctxQ, {
+                    type: 'bar', 
+                    data: { labels: questions.map(q => q.tag), datasets: [{ data: data.qRates, backgroundColor: '#3b82f6', borderRadius: 4 }] },
+                    options: { indexAxis: 'y', scales: { x: { min: 0, max: 100, grid: { color: '#334155' } }, y: { grid: { display: false } } }, plugins: { legend: { display: false } } }
+                });
+                
+                const ctxI = document.getElementById('identityChart').getContext('2d');
+                iChart = new Chart(ctxI, {
+                    type: 'doughnut', 
+                    data: { labels: Object.keys(data.identityCounts), datasets: [{ data: Object.values(data.identityCounts), backgroundColor: ['#3b82f6', '#8b5cf6', '#ec4899', '#10b981', '#f59e0b'], borderWidth: 0 }] },
+                    options: { plugins: { legend: { position: 'right', labels: { color: '#94a3b8', boxWidth: 10, font: { size: 10 } } } } }
+                });
+                chartsInitialized = true;
+            } else {
+                qChart.data.datasets[0].data = data.qRates;
+                qChart.update();
+                iChart.data.labels = Object.keys(data.identityCounts);
+                iChart.data.datasets[0].data = Object.values(data.identityCounts);
+                iChart.update();
+            }
+        }
+
+        function toggleStatsTab(tab) {
+            const isL = tab === 'leaderboard';
+            document.getElementById('tab-leaderboard').classList.toggle('hidden', !isL);
+            document.getElementById('tab-charts').classList.toggle('hidden', isL);
+            document.getElementById('tab-btn-leaderboard').className = isL ? "flex-1 py-2 font-bold text-blue-400 border-b-2 border-blue-400" : "flex-1 py-2 font-bold text-slate-500";
+            document.getElementById('tab-btn-charts').className = !isL ? "flex-1 py-2 font-bold text-blue-400 border-b-2 border-blue-400" : "flex-1 py-2 font-bold text-slate-500";
         }
     </script>
 </body>
